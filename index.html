@@ -587,8 +587,8 @@
                 if (childSelect) childSelect.disabled = false;
             }
 
-            // 邏輯 2：兒童座椅只有在「午宴」或「證婚+午宴都在💕」且「參加兒童人數大於 0」時才顯示並啟用
-            if ((attendance === '午宴' || attendance === '證婚+午宴都在💕') && parseInt(childCount, 10) > 0) {
+            // 邏輯 2：只要有出席且「參加兒童人數大於 0」時，即顯示並啟用兒童座椅選項
+            if (parseInt(childCount, 10) > 0) {
                 chairWrapper.classList.remove('hidden');
                 if (chairSelect) chairSelect.disabled = false;
             } else {
