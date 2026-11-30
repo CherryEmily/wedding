@@ -385,9 +385,9 @@
             <!-- Google Form 原生隱藏式提交表單 (相容 LINE 瀏覽器且絕不跳轉) -->
             <form id="rsvp_form" 
                   action="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse" 
-                  method="POST" 
-                  target="hidden_iframe" 
-                  onsubmit="prepareFormSubmit()" 
+            <!-- Google Form 非同步背景提交表單 (完全攔截跳轉，停留在原網頁顯示成功視窗) -->
+            <form id="rsvp_form" 
+                  onsubmit="return submitGoogleForm(event)" 
                   class="space-y-6">
 
                 <!-- 隱藏欄位：對齊最新回應範本參數 -->
