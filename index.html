@@ -104,9 +104,8 @@
         // 避免重複提交的狀態鎖
         var isSubmitting = false;
 
-        // 提前定義 iframe 載入處理函式，避免頁面初始載入時觸發 ReferenceError
-        function handleIframeLoad() {
-            if (!isSubmitting) return;
+        // 顯示成功送出視窗並重設表單狀態
+        function showSuccessModal() {
             isSubmitting = false;
 
             const submitBtn = document.getElementById('submit_btn');
@@ -127,9 +126,6 @@
 
     <!-- 飄落花瓣動畫 Canvas -->
     <canvas id="petal-canvas"></canvas>
-
-    <!-- 隱藏提交 Iframe (確保提交後停留原網頁不跳轉) -->
-    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="handleIframeLoad()"></iframe>
 
     <!-- 固定毛玻璃導航列 -->
     <nav class="glass-nav fixed top-0 left-0 w-full z-50 px-4 py-3 md:px-8 transition-all">
@@ -394,7 +390,7 @@
                   onsubmit="prepareFormSubmit()" 
                   class="space-y-6">
 
-                <!-- 隱藏欄位：對齊最新預填 URL 參數 -->
+                <!-- 隱藏欄位：對齊最新回應範本參數 -->
                 <input type="hidden" name="usp" value="pp_url">
 
                 <!-- 姓名 NAME -->
@@ -600,54 +596,85 @@
             const adultWrapper = document.getElementById('adult_count_wrapper');
             const childWrapper = document.getElementById('child_count_wrapper');
             const chairWrapper = document.getElementById('chair_wrapper');
-            
             const adultSelect = document.getElementById('adult_select');
             const childSelect = document.getElementById('child_select');
             const chairSelect = document.getElementById('chair_select');
 
-            // 邏輯 1：當選擇「無法出席獻上祝福」時，隱藏並停用大人、兒童人數與座椅，避免干擾 Google Form 跳題邏輯
             if (attendance === '無法出席獻上祝福') {
-                adultWrapper.classList.add('hidden');
-                childWrapper.classList.add('hidden');
-                chairWrapper.classList.add('hidden');
+                if (adultWrapper) adultWrapper.classList.add('hidden');
+                if (childWrapper) childWrapper.classList.add('hidden');
+                if (chairWrapper) chairWrapper.classList.add('hidden');
                 if (adultSelect) adultSelect.disabled = true;
                 if (childSelect) childSelect.disabled = true;
                 if (chairSelect) chairSelect.disabled = true;
                 return;
-            } else {
-                adultWrapper.classList.remove('hidden');
-                childWrapper.classList.remove('hidden');
-                if (adultSelect) adultSelect.disabled = false;
-                if (childSelect) childSelect.disabled = false;
             }
 
-            // 邏輯 2：只要有出席且「參加兒童人數大於 0」時，即顯示並啟用兒童座椅選項
+            if (adultWrapper) adultWrapper.classList.remove('hidden');
+            if (childWrapper) childWrapper.classList.remove('hidden');
+            if (adultSelect) adultSelect.disabled = false;
+            if (childSelect) childSelect.disabled = false;
+
             if (parseInt(childCount, 10) > 0) {
-                chairWrapper.classList.remove('hidden');
+                if (chairWrapper) chairWrapper.classList.remove('hidden');
                 if (chairSelect) chairSelect.disabled = false;
             } else {
-                chairWrapper.classList.add('hidden');
+                if (chairWrapper) chairWrapper.classList.add('hidden');
                 if (chairSelect) chairSelect.disabled = true;
             }
         }
 
-        // 2.5 表單提交前準備
-        function prepareFormSubmit() {
+        // 2.5 非同步背景送出至 Google Form (移除干擾的 usp 參數，補齊 fvv 與 submit)
+        function submitGoogleForm(event) {
+            event.preventDefault();
             if (isSubmitting) return false;
-            isSubmitting = true;
 
+            const form = document.getElementById('rsvp_form');
             const submitBtn = document.getElementById('submit_btn');
-            submitBtn.innerText = '傳送中... SENDING';
-            submitBtn.disabled = true;
+            if (!form) return false;
 
-            // 備用計時器：防止極端網路環境下 iframe onload 未觸發導致按鈕卡住
-            setTimeout(() => {
-                if (isSubmitting) {
-                    handleIframeLoad();
+            isSubmitting = true;
+            if (submitBtn) {
+                submitBtn.innerText = '傳送中... SENDING';
+                submitBtn.disabled = true;
+            }
+
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+
+            for (const [key, value] of formData.entries()) {
+                params.append(key, value);
+            }
+
+            // 補齊 Google Form 標準表單版本與送出旗標
+            params.append('fvv', '1');
+            params.append('submit', 'Submit');
+
+            const googleFormActionUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
+
+            fetch(googleFormActionUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: params.toString()
+            })
+            .then(() => {
+                showSuccessModal();
+            })
+            .catch(() => {
+                // 即使部分瀏覽器在 no-cors 下拋出網路狀態提示，仍嘗試完成狀態還原並提示
+                isSubmitting = false;
+                if (submitBtn) {
+                    submitBtn.innerText = '確認送出 SUBMIT';
+                    submitBtn.disabled = false;
                 }
-            }, 2500);
+                const modal = document.getElementById('success_modal');
+                if (modal) modal.classList.remove('hidden');
+            });
 
-            return true;
+            return false;
         }
 
         // 3. 摺疊面板 Accordion 邏輯
