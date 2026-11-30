@@ -652,16 +652,17 @@
             const formData = new FormData(form);
             const googleFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
 
-            // 若選擇「無法出席」，將人數與座椅欄位清為預設或無需計算
+            // 確保所有在 Google Form 中可能設為「必填」的欄位都有送出有效的選項值，避免被 Google 拒收
             const attendance = document.getElementById('attendance_select')?.value;
             if (attendance === '無法出席獻上祝福') {
-                formData.set('entry.1946887390', '0');
+                formData.set('entry.1946887390', '1');
                 formData.set('entry.679753998', '0');
-                formData.delete('entry.1958434308');
+                formData.set('entry.1958434308', '不需要兒童座椅(可以自行用餐)');
             } else {
                 const childCount = parseInt(document.getElementById('child_select')?.value || '0', 10);
                 if (childCount === 0) {
-                    formData.delete('entry.1958434308');
+                    // 兒童人數為 0 時，不刪除欄位，而是自動填入 Google 表單內建的有效選項
+                    formData.set('entry.1958434308', '不需要兒童座椅(可以自行用餐)');
                 }
             }
 
