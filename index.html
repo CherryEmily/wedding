@@ -612,10 +612,15 @@
             const formData = new FormData(form);
             const urlParams = new URLSearchParams();
 
+            // 對齊 Google Form 範本參數結構
+            urlParams.append('usp', 'pp_url');
+
             // 僅將未 disabled (有效顯示) 的欄位打包送出
             for (const [key, value] of formData.entries()) {
                 urlParams.append(key, value);
             }
+            
+            urlParams.append('submit', 'Submit');
 
             const googleFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
 
