@@ -394,10 +394,8 @@
                   onsubmit="prepareFormSubmit()" 
                   class="space-y-6">
 
-                <!-- 隱藏欄位：模擬完整 Google Form 頁面路徑與提交參數 -->
+                <!-- 隱藏欄位：對齊最新預填 URL 參數 -->
                 <input type="hidden" name="usp" value="pp_url">
-                <input type="hidden" name="fvv" value="1">
-                <input type="hidden" id="page_history_input" name="pageHistory" value="0">
 
                 <!-- 姓名 NAME -->
                 <div>
@@ -514,6 +512,11 @@
             <button onclick="closeModal()" class="w-full bg-[#d4a373] text-white py-3 rounded-xl font-medium text-sm hover:bg-[#c29263] transition-colors">
                 關閉視窗
             </button>
+            <div class="pt-1">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/viewform" target="_blank" rel="noopener noreferrer" class="text-[11px] text-gray-400 hover:text-[#d4a373] underline">
+                    或點此開啟 Google 原生表單確認
+                </a>
+            </div>
         </div>
     </div>
 
@@ -628,7 +631,7 @@
             }
         }
 
-        // 2.5 表單提交前準備與動態 pageHistory 區段計算
+        // 2.5 表單提交前準備
         function prepareFormSubmit() {
             if (isSubmitting) return false;
             isSubmitting = true;
@@ -636,20 +639,6 @@
             const submitBtn = document.getElementById('submit_btn');
             submitBtn.innerText = '傳送中... SENDING';
             submitBtn.disabled = true;
-
-            // 根據跳題邏輯動態設定 pageHistory，解決多區段 Google Form 拒收問題
-            const attendance = document.getElementById('attendance_select').value;
-            const childCount = parseInt(document.getElementById('child_select').value || '0', 10);
-            const pageHistoryInput = document.getElementById('page_history_input');
-
-            if (attendance === '無法出席獻上祝福') {
-                // 跳過人數與兒童椅區段 (假設區段為 0 -> 3，若單頁 Google 會自動忽略多餘索引)
-                pageHistoryInput.value = '0,1,2,3';
-            } else if (childCount > 0) {
-                pageHistoryInput.value = '0,1,2,3';
-            } else {
-                pageHistoryInput.value = '0,1,2,3';
-            }
 
             // 備用計時器：防止極端網路環境下 iframe onload 未觸發導致按鈕卡住
             setTimeout(() => {
