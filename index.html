@@ -103,6 +103,24 @@
     <script>
         // 避免重複提交的狀態鎖
         var isSubmitting = false;
+
+        // 提前定義 iframe 載入處理函式，避免頁面初始載入時觸發 ReferenceError
+        function handleIframeLoad() {
+            if (!isSubmitting) return;
+            isSubmitting = false;
+
+            const submitBtn = document.getElementById('submit_btn');
+            if (submitBtn) {
+                submitBtn.innerText = '確認送出 SUBMIT';
+                submitBtn.disabled = false;
+            }
+
+            const form = document.getElementById('rsvp_form');
+            const modal = document.getElementById('success_modal');
+            if (modal) modal.classList.remove('hidden');
+            if (form) form.reset();
+            if (typeof handleFormLogic === 'function') handleFormLogic();
+        }
     </script>
 </head>
 <body class="relative">
@@ -358,6 +376,16 @@
         </div>
     </section>
 
+    <!-- 出席回函 Section -->
+    <section id="rsvp" class="py-20 px-4 max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl p-6 md:p-12 shadow-xl border border-gray-100">
+            <div class="text-center space-y-2 mb-10">
+                <span class="font-cormorant text-morandi-sage tracking-widest text-lg">RSVP</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800 tracking-wider">出席回函</h2>
+                <p class="text-xs text-gray-500">請於收到邀請後協助填寫，感謝您的祝福與支持</p>
+                <div class="w-12 h-[2px] bg-[#d4a373] mx-auto my-4"></div>
+            </div>
+
             <!-- Google Form 原生隱藏式提交表單 (相容 LINE 瀏覽器且絕不跳轉) -->
             <form id="rsvp_form" 
                   action="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse" 
@@ -600,10 +628,6 @@
             }
         }
 
-        // 2.5 非同步傳送 Google Form 函式 (解決跨網域與 iframe 阻擋問題)
-        async function submitGoogleForm(event) {
-            event.preventDefault();
-            if (isSubmitting) return;
         // 2.5 表單提交前準備與動態 pageHistory 區段計算
         function prepareFormSubmit() {
             if (isSubmitting) return false;
@@ -635,20 +659,6 @@
             }, 2500);
 
             return true;
-        }
-
-        function handleIframeLoad() {
-            if (!isSubmitting) return;
-            isSubmitting = false;
-
-            const submitBtn = document.getElementById('submit_btn');
-            submitBtn.innerText = '確認送出 SUBMIT';
-            submitBtn.disabled = false;
-
-            const form = document.getElementById('rsvp_form');
-            document.getElementById('success_modal').classList.remove('hidden');
-            form.reset();
-            handleFormLogic();
         }
 
         // 3. 摺疊面板 Accordion 邏輯
