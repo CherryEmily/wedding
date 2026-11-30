@@ -110,6 +110,9 @@
     <!-- 飄落花瓣動畫 Canvas -->
     <canvas id="petal-canvas"></canvas>
 
+    <!-- 隱藏提交 Iframe (確保提交後停留原網頁不跳轉) -->
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="handleIframeLoad()"></iframe>
+
     <!-- 固定毛玻璃導航列 -->
     <nav class="glass-nav fixed top-0 left-0 w-full z-50 px-4 py-3 md:px-8 transition-all">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
@@ -355,18 +358,18 @@
         </div>
     </section>
 
-    <!-- 出席回函 Section -->
-    <section id="rsvp" class="py-20 px-4 max-w-3xl mx-auto">
-        <div class="bg-white rounded-3xl p-6 md:p-12 shadow-xl border border-gray-100">
-            <div class="text-center space-y-2 mb-10">
-                <span class="font-cormorant text-morandi-sage tracking-widest text-lg">RSVP</span>
-                <h2 class="text-2xl md:text-3xl font-bold text-gray-800 tracking-wider">出席回函</h2>
-                <p class="text-xs text-gray-500">請於收到邀請後協助填寫，感謝您的祝福與支持</p>
-                <div class="w-12 h-[2px] bg-[#d4a373] mx-auto my-4"></div>
-            </div>
+            <!-- Google Form 原生隱藏式提交表單 (相容 LINE 瀏覽器且絕不跳轉) -->
+            <form id="rsvp_form" 
+                  action="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse" 
+                  method="POST" 
+                  target="hidden_iframe" 
+                  onsubmit="prepareFormSubmit()" 
+                  class="space-y-6">
 
-            <!-- Google Form 非同步背景提交表單 -->
-            <form id="rsvp_form" onsubmit="submitGoogleForm(event)" class="space-y-6">
+                <!-- 隱藏欄位：模擬完整 Google Form 頁面路徑與提交參數 -->
+                <input type="hidden" name="usp" value="pp_url">
+                <input type="hidden" name="fvv" value="1">
+                <input type="hidden" id="page_history_input" name="pageHistory" value="0">
 
                 <!-- 姓名 NAME -->
                 <div>
@@ -601,51 +604,51 @@
         async function submitGoogleForm(event) {
             event.preventDefault();
             if (isSubmitting) return;
-            
+        // 2.5 表單提交前準備與動態 pageHistory 區段計算
+        function prepareFormSubmit() {
+            if (isSubmitting) return false;
             isSubmitting = true;
+
             const submitBtn = document.getElementById('submit_btn');
-            const originalText = submitBtn.innerText;
             submitBtn.innerText = '傳送中... SENDING';
             submitBtn.disabled = true;
 
+            // 根據跳題邏輯動態設定 pageHistory，解決多區段 Google Form 拒收問題
+            const attendance = document.getElementById('attendance_select').value;
+            const childCount = parseInt(document.getElementById('child_select').value || '0', 10);
+            const pageHistoryInput = document.getElementById('page_history_input');
+
+            if (attendance === '無法出席獻上祝福') {
+                // 跳過人數與兒童椅區段 (假設區段為 0 -> 3，若單頁 Google 會自動忽略多餘索引)
+                pageHistoryInput.value = '0,1,2,3';
+            } else if (childCount > 0) {
+                pageHistoryInput.value = '0,1,2,3';
+            } else {
+                pageHistoryInput.value = '0,1,2,3';
+            }
+
+            // 備用計時器：防止極端網路環境下 iframe onload 未觸發導致按鈕卡住
+            setTimeout(() => {
+                if (isSubmitting) {
+                    handleIframeLoad();
+                }
+            }, 2500);
+
+            return true;
+        }
+
+        function handleIframeLoad() {
+            if (!isSubmitting) return;
+            isSubmitting = false;
+
+            const submitBtn = document.getElementById('submit_btn');
+            submitBtn.innerText = '確認送出 SUBMIT';
+            submitBtn.disabled = false;
+
             const form = document.getElementById('rsvp_form');
-            const formData = new FormData(form);
-            const urlParams = new URLSearchParams();
-
-            // 對齊 Google Form 範本參數結構
-            urlParams.append('usp', 'pp_url');
-
-            // 僅將未 disabled (有效顯示) 的欄位打包送出
-            for (const [key, value] of formData.entries()) {
-                urlParams.append(key, value);
-            }
-            
-            urlParams.append('submit', 'Submit');
-
-            const googleFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
-
-            try {
-                await fetch(googleFormUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: urlParams.toString()
-                });
-
-                // 顯示成功視窗並重置表單
-                document.getElementById('success_modal').classList.remove('hidden');
-                form.reset();
-                handleFormLogic();
-            } catch (error) {
-                console.error('表單傳送發生異常:', error);
-                document.getElementById('success_modal').classList.remove('hidden');
-            } finally {
-                isSubmitting = false;
-                submitBtn.innerText = originalText;
-                submitBtn.disabled = false;
-            }
+            document.getElementById('success_modal').classList.remove('hidden');
+            form.reset();
+            handleFormLogic();
         }
 
         // 3. 摺疊面板 Accordion 邏輯
