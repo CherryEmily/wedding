@@ -106,26 +106,14 @@
     </style>
 
     <script>
-        // 全域變數與 iframe 處理函式提前定義
-        var submitted = false;
-        function handleIframeOnload() {
-            if (typeof submitted !== 'undefined' && submitted) {
-                const modal = document.getElementById('success_modal');
-                if (modal) {
-                    modal.classList.remove('hidden');
-                }
-                submitted = false;
-            }
-        }
+        // 避免重複提交的狀態鎖
+        var isSubmitting = false;
     </script>
 </head>
 <body class="relative">
 
     <!-- 飄落花瓣動畫 Canvas -->
     <canvas id="petal-canvas"></canvas>
-
-    <!-- 隱藏提交 Iframe 技術 -->
-    <iframe name="hidden_iframe" id="hidden_iframe" onload="handleIframeOnload()"></iframe>
 
     <!-- 固定毛玻璃導航列 -->
     <nav class="glass-nav fixed top-0 left-0 w-full z-50 px-4 py-3 md:px-8 transition-all">
@@ -386,8 +374,8 @@
             <form action="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse" 
                   method="POST" 
                   target="hidden_iframe" 
-                  onsubmit="submitted=true;"
-                  class="space-y-6">
+            <!-- Google Form 非同步背景提交表單 -->
+            <form id="rsvp_form" onsubmit="submitGoogleForm(event)" class="space-y-6">
 
                 <!-- 姓名 NAME -->
                 <div>
@@ -441,7 +429,7 @@
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wider">
                         參加"大人"人數(13歲以上) <span class="font-cormorant text-morandi-warm">ADULT COUNT</span>
                     </label>
-                    <select name="entry.1946887390" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#d4a373] focus:ring-2 focus:ring-[#d4a373]/20 outline-none transition-all bg-white text-gray-700 text-sm">
+                    <select id="adult_select" name="entry.1946887390" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#d4a373] focus:ring-2 focus:ring-[#d4a373]/20 outline-none transition-all bg-white text-gray-700 text-sm">
                         <option value="1" selected>1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
@@ -485,7 +473,7 @@
 
                 <!-- 提交按鈕 -->
                 <div class="pt-4">
-                    <button type="submit" class="w-full bg-[#d4a373] hover:bg-[#c29263] text-white py-4 rounded-xl tracking-widest font-bold shadow-md hover:shadow-lg transition-all text-sm">
+                    <button id="submit_btn" type="submit" class="w-full bg-[#d4a373] hover:bg-[#c29263] text-white py-4 rounded-xl tracking-widest font-bold shadow-md hover:shadow-lg transition-all text-sm">
                         確認送出 SUBMIT
                     </button>
                 </div>
@@ -587,27 +575,80 @@
             const adultWrapper = document.getElementById('adult_count_wrapper');
             const childWrapper = document.getElementById('child_count_wrapper');
             const chairWrapper = document.getElementById('chair_wrapper');
+            
+            const adultSelect = document.getElementById('adult_select');
+            const childSelect = document.getElementById('child_select');
             const chairSelect = document.getElementById('chair_select');
 
-            // 邏輯 1：當選擇「無法出席獻上祝福」時，隱藏大人、兒童人數與座椅
+            // 邏輯 1：當選擇「無法出席獻上祝福」時，隱藏並停用大人、兒童人數與座椅，避免干擾 Google Form 跳題邏輯
             if (attendance === '無法出席獻上祝福') {
                 adultWrapper.classList.add('hidden');
                 childWrapper.classList.add('hidden');
                 chairWrapper.classList.add('hidden');
+                if (adultSelect) adultSelect.disabled = true;
+                if (childSelect) childSelect.disabled = true;
                 if (chairSelect) chairSelect.disabled = true;
                 return;
             } else {
                 adultWrapper.classList.remove('hidden');
                 childWrapper.classList.remove('hidden');
+                if (adultSelect) adultSelect.disabled = false;
+                if (childSelect) childSelect.disabled = false;
             }
 
-            // 邏輯 2：兒童座椅只有在「午宴」或「證婚+午宴都在💕」且「參加兒童人數大於 0」時才顯示
+            // 邏輯 2：兒童座椅只有在「午宴」或「證婚+午宴都在💕」且「參加兒童人數大於 0」時才顯示並啟用
             if ((attendance === '午宴' || attendance === '證婚+午宴都在💕') && parseInt(childCount, 10) > 0) {
                 chairWrapper.classList.remove('hidden');
                 if (chairSelect) chairSelect.disabled = false;
             } else {
                 chairWrapper.classList.add('hidden');
                 if (chairSelect) chairSelect.disabled = true;
+            }
+        }
+
+        // 2.5 非同步傳送 Google Form 函式 (解決跨網域與 iframe 阻擋問題)
+        async function submitGoogleForm(event) {
+            event.preventDefault();
+            if (isSubmitting) return;
+            
+            isSubmitting = true;
+            const submitBtn = document.getElementById('submit_btn');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = '傳送中... SENDING';
+            submitBtn.disabled = true;
+
+            const form = document.getElementById('rsvp_form');
+            const formData = new FormData(form);
+            const urlParams = new URLSearchParams();
+
+            // 僅將未 disabled (有效顯示) 的欄位打包送出
+            for (const [key, value] of formData.entries()) {
+                urlParams.append(key, value);
+            }
+
+            const googleFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
+
+            try {
+                await fetch(googleFormUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: urlParams.toString()
+                });
+
+                // 顯示成功視窗並重置表單
+                document.getElementById('success_modal').classList.remove('hidden');
+                form.reset();
+                handleFormLogic();
+            } catch (error) {
+                console.error('表單傳送發生異常:', error);
+                document.getElementById('success_modal').classList.remove('hidden');
+            } finally {
+                isSubmitting = false;
+                submitBtn.innerText = originalText;
+                submitBtn.disabled = false;
             }
         }
 
