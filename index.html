@@ -464,12 +464,12 @@
                     </select>
                 </div>
 
-                <!-- 智能動態隱藏/顯示區塊：是否需要兒童椅 -->
-                <div id="chair_wrapper" class="hidden">
+                <!-- 是否需要兒童椅 -->
+                <div id="chair_wrapper">
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wider">
                         是否需要兒童椅 <span class="font-cormorant text-morandi-warm">BABY CHAIR</span>
                     </label>
-                    <select id="chair_select" name="entry.1958434308" disabled class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#d4a373] focus:ring-2 focus:ring-[#d4a373]/20 outline-none transition-all bg-white text-gray-700 text-sm">
+                    <select id="chair_select" name="entry.1958434308" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#d4a373] focus:ring-2 focus:ring-[#d4a373]/20 outline-none transition-all bg-white text-gray-700 text-sm">
                         <option value="需要兒童座椅" selected>需要兒童座椅</option>
                         <option value="不需要兒童座椅(可以自行用餐)">不需要兒童座椅(可以自行用餐)</option>
                         <option value="不需要兒童座椅(需要爸媽餵食)">不需要兒童座椅(需要爸媽餵食)</option>
@@ -588,8 +588,7 @@
         // 2. 智能表單邏輯
         function handleFormLogic() {
             const attendance = document.getElementById('attendance_select').value;
-            const childCount = document.getElementById('child_select').value;
-            
+
             const adultWrapper = document.getElementById('adult_count_wrapper');
             const childWrapper = document.getElementById('child_count_wrapper');
             const chairWrapper = document.getElementById('chair_wrapper');
@@ -609,16 +608,10 @@
 
             if (adultWrapper) adultWrapper.classList.remove('hidden');
             if (childWrapper) childWrapper.classList.remove('hidden');
+            if (chairWrapper) chairWrapper.classList.remove('hidden');
             if (adultSelect) adultSelect.disabled = false;
             if (childSelect) childSelect.disabled = false;
-
-            if (parseInt(childCount, 10) > 0) {
-                if (chairWrapper) chairWrapper.classList.remove('hidden');
-                if (chairSelect) chairSelect.disabled = false;
-            } else {
-                if (chairWrapper) chairWrapper.classList.add('hidden');
-                if (chairSelect) chairSelect.disabled = true;
-            }
+            if (chairSelect) chairSelect.disabled = false;
         }
 
         // 2.5 非同步背景送出至 Google Form (移除干擾的 usp 參數，補齊 fvv 與 submit)
