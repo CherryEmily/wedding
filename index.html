@@ -89,11 +89,6 @@
             transition: max-height 0.5s ease-in-out;
         }
 
-        /* 隱藏式 iframe */
-        #hidden_iframe {
-            display: none;
-        }
-
         /* 音態脈衝波紋動畫 */
         @keyframes pulse-ring {
             0% { transform: scale(0.95); opacity: 0.8; }
@@ -370,10 +365,6 @@
                 <div class="w-12 h-[2px] bg-[#d4a373] mx-auto my-4"></div>
             </div>
 
-            <!-- Google Form 隱藏式提交表單 -->
-            <form action="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse" 
-                  method="POST" 
-                  target="hidden_iframe" 
             <!-- Google Form 非同步背景提交表單 -->
             <form id="rsvp_form" onsubmit="submitGoogleForm(event)" class="space-y-6">
 
