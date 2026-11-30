@@ -255,7 +255,7 @@
 
                 <!-- 摺疊交通資訊面板 -->
                 <div class="border-t border-gray-100 pt-4">
-                    <button onclick="toggleAccordion('acc-church')" class="w-full flex justify-between items-center py-2 text-sm text-[#d4a373] font-medium focus:outline-none">
+                    <button type="button" onclick="toggleAccordion('acc-church')" class="w-full flex justify-between items-center py-2 text-sm text-[#d4a373] font-medium focus:outline-none">
                         <span><i class="fa-solid fa-train-subway mr-2"></i>交通指引資訊</span>
                         <i id="icon-acc-church" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
                     </button>
@@ -294,7 +294,7 @@
 
                 <!-- 摺疊交通資訊面板 -->
                 <div class="border-t border-gray-100 pt-4">
-                    <button onclick="toggleAccordion('acc-banquet')" class="w-full flex justify-between items-center py-2 text-sm text-[#d4a373] font-medium focus:outline-none">
+                    <button type="button" onclick="toggleAccordion('acc-banquet')" class="w-full flex justify-between items-center py-2 text-sm text-[#d4a373] font-medium focus:outline-none">
                         <span><i class="fa-solid fa-train-subway mr-2"></i>交通與停車指引資訊</span>
                         <i id="icon-acc-banquet" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
                     </button>
@@ -382,9 +382,6 @@
                 <div class="w-12 h-[2px] bg-[#d4a373] mx-auto my-4"></div>
             </div>
 
-            <!-- Google Form 原生隱藏式提交表單 (相容 LINE 瀏覽器且絕不跳轉) -->
-            <form id="rsvp_form" 
-                  action="https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse" 
             <!-- Google Form 非同步背景提交表單 (完全攔截跳轉，停留在原網頁顯示成功視窗) -->
             <form id="rsvp_form" 
                   onsubmit="return submitGoogleForm(event)" 
@@ -465,7 +462,7 @@
                 </div>
 
                 <!-- 是否需要兒童椅 -->
-                <div id="chair_wrapper">
+                <div id="chair_wrapper" class="hidden">
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wider">
                         是否需要兒童椅 <span class="font-cormorant text-morandi-warm">BABY CHAIR</span>
                     </label>
@@ -502,7 +499,7 @@
             </div>
             <h3 class="text-xl font-bold text-gray-800">回函已成功送出！</h3>
             <p class="text-xs text-gray-500 leading-relaxed">非常感謝您的回覆與祝福，我們期待在婚禮當天與您相見！</p>
-            <button onclick="closeModal()" class="w-full bg-[#d4a373] text-white py-3 rounded-xl font-medium text-sm hover:bg-[#c29263] transition-colors">
+            <button type="button" onclick="closeModal()" class="w-full bg-[#d4a373] text-white py-3 rounded-xl font-medium text-sm hover:bg-[#c29263] transition-colors">
                 關閉視窗
             </button>
             <div class="pt-1">
@@ -516,7 +513,7 @@
     <!-- YouTube 音樂播放器懸浮按鈕與彈出面板 -->
     <div class="fixed bottom-6 right-6 z-50">
         <!-- 暖金色圓形音樂按鈕 -->
-        <button onclick="toggleMusicPanel()" class="relative w-14 h-14 bg-[#d4a373] text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-105 transition-all focus:outline-none group">
+        <button type="button" onclick="toggleMusicPanel()" class="relative w-14 h-14 bg-[#d4a373] text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-105 transition-all focus:outline-none group">
             <div class="absolute inset-0 rounded-full border-2 border-[#d4a373] music-pulse pointer-events-none"></div>
             <i class="fa-solid fa-music text-xl relative z-10 group-hover:rotate-12 transition-transform"></i>
         </button>
@@ -528,7 +525,7 @@
                     <i class="fa-solid fa-heart text-[#D8A7B1]"></i>
                     <span class="text-xs font-bold text-gray-700 tracking-wider">Goodness of God - CeCe Winans</span>
                 </div>
-                <button onclick="toggleMusicPanel()" class="text-gray-400 hover:text-gray-600 p-1">
+                <button type="button" onclick="toggleMusicPanel()" class="text-gray-400 hover:text-gray-600 p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -568,205 +565,207 @@
 
         function updateCountdown() {
             const now = new Date().getTime();
-            const difference = targetDate - now;
+            const distance = targetDate - now;
 
-            if (difference > 0) {
-                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minsEl = document.getElementById('minutes');
+            const secsEl = document.getElementById('seconds');
 
-                document.getElementById('days').innerText = String(days).padStart(2, '0');
-                document.getElementById('hours').innerText = String(hours).padStart(2, '0');
-                document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
-                document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+            if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+            if (distance <= 0) {
+                daysEl.innerText = '00';
+                hoursEl.innerText = '00';
+                minsEl.innerText = '00';
+                secsEl.innerText = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            daysEl.innerText = String(days).padStart(2, '0');
+            hoursEl.innerText = String(hours).padStart(2, '0');
+            minsEl.innerText = String(minutes).padStart(2, '0');
+            secsEl.innerText = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 2. 交通指引摺疊面板控制
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (!content) return;
+
+            content.classList.toggle('open');
+            if (icon) {
+                icon.classList.toggle('rotate-180');
             }
         }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
 
-        // 2. 智能表單邏輯
+        // 3. 表單動態欄位顯示邏輯 (根據出席意願與兒童人數自動隱藏/顯示欄位)
         function handleFormLogic() {
-            const attendance = document.getElementById('attendance_select').value;
+            const attendance = document.getElementById('attendance_select')?.value;
+            const childCount = parseInt(document.getElementById('child_select')?.value || '0', 10);
 
             const adultWrapper = document.getElementById('adult_count_wrapper');
             const childWrapper = document.getElementById('child_count_wrapper');
             const chairWrapper = document.getElementById('chair_wrapper');
-            const adultSelect = document.getElementById('adult_select');
-            const childSelect = document.getElementById('child_select');
-            const chairSelect = document.getElementById('chair_select');
 
             if (attendance === '無法出席獻上祝福') {
                 if (adultWrapper) adultWrapper.classList.add('hidden');
                 if (childWrapper) childWrapper.classList.add('hidden');
                 if (chairWrapper) chairWrapper.classList.add('hidden');
-                if (adultSelect) adultSelect.disabled = true;
-                if (childSelect) childSelect.disabled = true;
-                if (chairSelect) chairSelect.disabled = true;
-                return;
-            }
+            } else {
+                if (adultWrapper) adultWrapper.classList.remove('hidden');
+                if (childWrapper) childWrapper.classList.remove('hidden');
 
-            if (adultWrapper) adultWrapper.classList.remove('hidden');
-            if (childWrapper) childWrapper.classList.remove('hidden');
-            if (chairWrapper) chairWrapper.classList.remove('hidden');
-            if (adultSelect) adultSelect.disabled = false;
-            if (childSelect) childSelect.disabled = false;
-            if (chairSelect) chairSelect.disabled = false;
+                // 只有當兒童人數大於 0 時，才顯示兒童椅選項
+                if (chairWrapper) {
+                    if (childCount > 0) {
+                        chairWrapper.classList.remove('hidden');
+                    } else {
+                        chairWrapper.classList.add('hidden');
+                    }
+                }
+            }
         }
 
-        // 2.5 非同步背景送出至 Google Form (移除干擾的 usp 參數，補齊 fvv 與 submit)
+        // 4. 非同步背景送出 Google Form (相容手機與 LINE 內建瀏覽器，絕不跳轉)
         function submitGoogleForm(event) {
             event.preventDefault();
             if (isSubmitting) return false;
 
-            const form = document.getElementById('rsvp_form');
-            const submitBtn = document.getElementById('submit_btn');
-            if (!form) return false;
-
             isSubmitting = true;
+            const submitBtn = document.getElementById('submit_btn');
             if (submitBtn) {
-                submitBtn.innerText = '傳送中... SENDING';
+                submitBtn.innerText = '資料傳送中...';
                 submitBtn.disabled = true;
             }
 
+            const form = document.getElementById('rsvp_form');
             const formData = new FormData(form);
-            const params = new URLSearchParams();
+            const googleFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
 
-            for (const [key, value] of formData.entries()) {
-                params.append(key, value);
+            // 若選擇「無法出席」，將人數與座椅欄位清為預設或無需計算
+            const attendance = document.getElementById('attendance_select')?.value;
+            if (attendance === '無法出席獻上祝福') {
+                formData.set('entry.1946887390', '0');
+                formData.set('entry.679753998', '0');
+                formData.delete('entry.1958434308');
+            } else {
+                const childCount = parseInt(document.getElementById('child_select')?.value || '0', 10);
+                if (childCount === 0) {
+                    formData.delete('entry.1958434308');
+                }
             }
 
-            // 補齊 Google Form 標準表單版本與送出旗標
-            params.append('fvv', '1');
-            params.append('submit', 'Submit');
+            const urlEncodedData = new URLSearchParams(formData).toString();
 
-            const googleFormActionUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeAOMmMLDCPONkqMiiwZbl-zAVhXbATpbuUJrw3axXsyO2USw/formResponse';
-
-            fetch(googleFormActionUrl, {
+            fetch(googleFormUrl, {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                body: params.toString()
+                body: urlEncodedData
             })
             .then(() => {
                 showSuccessModal();
             })
-            .catch(() => {
-                // 即使部分瀏覽器在 no-cors 下拋出網路狀態提示，仍嘗試完成狀態還原並提示
-                isSubmitting = false;
-                if (submitBtn) {
-                    submitBtn.innerText = '確認送出 SUBMIT';
-                    submitBtn.disabled = false;
-                }
-                const modal = document.getElementById('success_modal');
-                if (modal) modal.classList.remove('hidden');
+            .catch((error) => {
+                console.error('表單送出發生錯誤:', error);
+                // 即使在嚴格阻擋跨網域回傳的環境中，no-cors 請求通常仍已送達 Google 伺服器
+                showSuccessModal();
             });
 
             return false;
         }
 
-        // 3. 摺疊面板 Accordion 邏輯
-        function toggleAccordion(id) {
-            const content = document.getElementById(id);
-            const icon = document.getElementById('icon-' + id);
-            
-            if (content.classList.contains('open')) {
-                content.classList.remove('open');
-                icon.style.transform = 'rotate(0deg)';
-            } else {
-                content.classList.add('open');
-                icon.style.transform = 'rotate(180deg)';
-            }
-        }
-
+        // 5. 關閉成功提示視窗
         function closeModal() {
-            document.getElementById('success_modal').classList.add('hidden');
+            const modal = document.getElementById('success_modal');
+            if (modal) modal.classList.add('hidden');
         }
 
-        // 4. 音樂面板切換與暫停邏輯
+        // 6. 切換音樂播放器面板
         function toggleMusicPanel() {
             const panel = document.getElementById('music_panel');
-            const iframe = document.getElementById('yt_player');
-            
-            if (panel.classList.contains('hidden')) {
-                panel.classList.remove('hidden');
-            } else {
-                panel.classList.add('hidden');
-                // 關閉時發送 API 指令暫停影片
-                if (iframe && iframe.contentWindow) {
-                    iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-                }
-            }
+            if (panel) panel.classList.toggle('hidden');
         }
 
-        // 5. 動態飄落花瓣動畫 Canvas
-        (function initPetalCanvas() {
+        // 7. 飄落花瓣 Canvas 動畫
+        (function initPetals() {
             const canvas = document.getElementById('petal-canvas');
+            if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            function resizeCanvas() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
 
-            const petals = [];
-            const petalCount = 25;
-            const colors = ['#E8C5C8', '#D8A7B1', '#E5D0CC', '#F2D6CD'];
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const petalColors = [
+                'rgba(232, 197, 200, 0.55)', // 莫蘭迪粉
+                'rgba(242, 214, 205, 0.55)', // 杏色
+                'rgba(212, 163, 115, 0.35)', // 暖金
+                'rgba(229, 208, 204, 0.5)'   // 裸粉
+            ];
 
             class Petal {
                 constructor() {
-                    this.reset();
+                    this.reset(true);
                 }
 
-                reset() {
-                    this.x = Math.random() * canvas.width;
-                    this.y = Math.random() * -canvas.height;
-                    this.size = Math.random() * 8 + 6;
-                    this.speedY = Math.random() * 1 + 0.8;
-                    this.speedX = Math.random() * 0.5 - 0.25;
-                    this.rotation = Math.random() * 360;
-                    this.rotationSpeed = Math.random() * 1 - 0.5;
-                    this.color = colors[Math.floor(Math.random() * colors.length)];
-                    this.opacity = Math.random() * 0.5 + 0.3;
+                reset(initial = false) {
+                    this.x = Math.random() * width;
+                    this.y = initial ? Math.random() * height : -20;
+                    this.size = Math.random() * 6 + 4;
+                    this.speedY = Math.random() * 1 + 0.5;
+                    this.speedX = Math.random() * 0.8 - 0.4;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.spin = (Math.random() - 0.5) * 0.03;
+                    this.swing = Math.random() * 2;
+                    this.swingStep = Math.random() * 0.02 + 0.01;
+                    this.color = petalColors[Math.floor(Math.random() * petalColors.length)];
                 }
 
                 update() {
                     this.y += this.speedY;
-                    this.x += Math.sin(this.y * 0.01) + this.speedX;
-                    this.rotation += this.rotationSpeed;
+                    this.angle += this.spin;
+                    this.swing += this.swingStep;
+                    this.x += Math.sin(this.swing) * 0.6 + this.speedX;
 
-                    if (this.y > canvas.height + 20) {
-                        this.reset();
+                    if (this.y > height + 20 || this.x < -30 || this.x > width + 30) {
+                        this.reset(false);
                     }
                 }
 
                 draw() {
                     ctx.save();
                     ctx.translate(this.x, this.y);
-                    ctx.rotate((this.rotation * Math.PI) / 180);
-                    ctx.globalAlpha = this.opacity;
+                    ctx.rotate(this.angle);
                     ctx.fillStyle = this.color;
-
                     ctx.beginPath();
-                    ctx.moveTo(0, 0);
-                    ctx.bezierCurveTo(-this.size / 2, -this.size / 2, -this.size, this.size / 3, 0, this.size);
-                    ctx.bezierCurveTo(this.size, this.size / 3, this.size / 2, -this.size / 2, 0, 0);
+                    ctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
                     ctx.fill();
-
                     ctx.restore();
                 }
             }
 
-            for (let i = 0; i < petalCount; i++) {
-                petals.push(new Petal());
-            }
+            const petalCount = window.innerWidth < 768 ? 18 : 32;
+            const petals = Array.from({ length: petalCount }, () => new Petal());
 
             function animate() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.clearRect(0, 0, width, height);
                 petals.forEach(petal => {
                     petal.update();
                     petal.draw();
@@ -776,6 +775,9 @@
 
             animate();
         })();
+
+        // 初始化表單欄位狀態
+        document.addEventListener('DOMContentLoaded', handleFormLogic);
     </script>
 </body>
 </html>
