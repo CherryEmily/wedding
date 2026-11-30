@@ -468,7 +468,7 @@
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wider">
                         是否需要兒童椅 <span class="font-cormorant text-morandi-warm">BABY CHAIR</span>
                     </label>
-                    <select name="entry.1958434308" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#d4a373] focus:ring-2 focus:ring-[#d4a373]/20 outline-none transition-all bg-white text-gray-700 text-sm">
+                    <select id="chair_select" name="entry.1958434308" disabled class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#d4a373] focus:ring-2 focus:ring-[#d4a373]/20 outline-none transition-all bg-white text-gray-700 text-sm">
                         <option value="需要兒童座椅" selected>需要兒童座椅</option>
                         <option value="不需要兒童座椅(可以自行用餐)">不需要兒童座椅(可以自行用餐)</option>
                         <option value="不需要兒童座椅(需要爸媽餵食)">不需要兒童座椅(需要爸媽餵食)</option>
@@ -587,12 +587,14 @@
             const adultWrapper = document.getElementById('adult_count_wrapper');
             const childWrapper = document.getElementById('child_count_wrapper');
             const chairWrapper = document.getElementById('chair_wrapper');
+            const chairSelect = document.getElementById('chair_select');
 
             // 邏輯 1：當選擇「無法出席獻上祝福」時，隱藏大人、兒童人數與座椅
             if (attendance === '無法出席獻上祝福') {
                 adultWrapper.classList.add('hidden');
                 childWrapper.classList.add('hidden');
                 chairWrapper.classList.add('hidden');
+                if (chairSelect) chairSelect.disabled = true;
                 return;
             } else {
                 adultWrapper.classList.remove('hidden');
@@ -602,8 +604,10 @@
             // 邏輯 2：兒童座椅只有在「午宴」或「證婚+午宴都在💕」且「參加兒童人數大於 0」時才顯示
             if ((attendance === '午宴' || attendance === '證婚+午宴都在💕') && parseInt(childCount, 10) > 0) {
                 chairWrapper.classList.remove('hidden');
+                if (chairSelect) chairSelect.disabled = false;
             } else {
                 chairWrapper.classList.add('hidden');
+                if (chairSelect) chairSelect.disabled = true;
             }
         }
 
